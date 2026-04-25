@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html>
+<head>
+                <style>.lw { font-size: 60px; font-family: Arial, Helvetica, sans-serif; }</style>
+            </head>
+            <body>
+                
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imposter Game - Multi-Imposter Edition</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-pink: #ff007f;
+            --dark-bg: #050505;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glow-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 400px;
+            height: 400px;
+            background: var(--neon-blue);
+            filter: blur(150px);
+            opacity: 0.15;
+            z-index: -1;
+            transform: translate(-50%, -50%);
+        }
+
+        .screen {
+            display: none;
+            width: 90%;
+            max-width: 500px;
+            padding: 20px;
+            z-index: 10;
+        }
+
+        .screen.active { display: block; }
+
+        .btn-main {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid var(--neon-blue);
+            border-radius: 15px;
+            background: rgba(0, 242, 254, 0.1);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-main:active { transform: scale(0.95); box-shadow: 0 0 20px var(--neon-blue); }
+
+        .btn-back {
+            background: none;
+            border: 1px solid #444;
+            color: #888;
+            padding: 5px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        .player-card {
+            background: linear-gradient(145deg, #1a1a2e, #16213e);
+            border: 1px solid #333;
+            padding: 25px 10px;
+            border-radius: 20px;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #1a1a2e 0%, #050505 100%);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .reveal-zone {
+            width: 220px;
+            height: 220px;
+            border: 4px dashed var(--neon-pink);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+        }
+
+        .pulse {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid var(--neon-pink);
+            animation: pulse-out 2s infinite;
+        }
+
+        @keyframes pulse-out {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        input {
+            background: #000;
+            border: 1px solid var(--neon-blue);
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .names-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+
+
+
+    <div class="glow-bg"></div>
+
+    <div id="screen1" class="screen active">
+        <h1 style="text-align: center; color: var(--neon-blue);">الإعدادات ⚙️</h1>
+        <div style="background: #111; padding: 15px; border-radius: 15px; border: 1px solid #333; margin-bottom: 20px;">
+            <div style="margin-bottom: 10px;">
+                <label>عدد اللاعبين:</label>
+                <input type="number" id="pCount" value="5" min="3" oninput="updateFields()" style="width: 50px;">
+            </div>
+            <div>
+                <label>عدد المحتالين:</label>
+                <input type="number" id="iCount" value="1" min="1" style="width: 50px;">
+            </div>
+        </div>
+        <div id="namesArea" class="names-grid"><input type="text" placeholder="اسم 1" id="pInput1"><input type="text" placeholder="اسم 2" id="pInput2"><input type="text" placeholder="اسم 3" id="pInput3"><input type="text" placeholder="اسم 4" id="pInput4"><input type="text" placeholder="اسم 5" id="pInput5"></div>
+        <button class="btn-main" onclick="goTo(2)">التالي: اختر الفئة ➡️</button>
+    </div>
+
+    <div id="screen2" class="screen">
+        <button class="btn-back" onclick="goTo(1)">↩️ رجوع</button>
+        <h1 style="text-align: center;">اختر الفئة 🌍</h1>
+        <button class="btn-main" onclick="start('anime')">🌸   أنمي</button>
+        <button class="btn-main" onclick="start('countries')">🌍   دولة</button>
+        <button class="btn-main" onclick="start('objects')">🛠️   شيء</button>
+        <button class="btn-main" onclick="start('football')">⚽   لاعب كرة</button>
+    </div>
+
+    <div id="screen3" class="screen">
+        <button class="btn-back" onclick="goTo(2)">↩️ تغيير الفئة</button>
+        <div id="grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;"></div>
+    </div>
+
+    <div id="overlay" class="overlay">
+        <h2 id="pNameDisplay"></h2>
+        <div class="reveal-zone" onmousedown="showWord()" onmouseup="hideWord()" ontouchstart="showWord()" ontouchend="hideWord()">
+            <div class="pulse"></div>
+            <span id="instruction">إضغط مطولاً</span>
+            <span id="wordDisplay" style="display:none; font-size: 1.8rem; color: var(--neon-blue); text-align: center;"></span>
+        </div>
+        <button class="btn-back" style="margin-top: 50px;" onclick="closeOverlay()">أغلق الواجهة</button>
+    </div>
+
+    <script>
+        let gameState = { names: [], word: '', imps: [] };
+        const lib = {
+            anime: ["ون بيس", "ناروتو", "هجوم العمالقة", "دراغون بول", "بليتش", "هنتر x هنتر", "مذكرة الموت", "قاتل الشياطين", "جوجوتسو كايسن", "بوكيمون", "كونان", "يوغي أوه", "طوكيو غول", "فينلاند ساغا", "بلاك كلوفر", "كابتن ماجد", "دراغون بول زد", "ون بنش مان", "سيف النار", "بطل الدرع", "هايكيو", "سلة كوروكو", "دكتور ستون", "كود غياس", "ديث نوت", "أكاديمية بطلي", "الخطايا السبع", "فيري تيل", "سول إيتر", "كاوبوي بيبوب"],
+            countries: ["الجزائر", "اليابان", "مصر", "المغرب", "فرنسا", "البرازيل", "السعودية", "كوريا الجنوبية", "إسبانيا", "تركيا", "إيطاليا", "ألمانيا", "تونس", "كندا", "أستراليا", "الصين", "روسيا", "الأرجنتين", "الإمارات", "قطر", "المكسيك", "إنجلترا", "سويسرا", "اليونان", "الهند", "البرتغال", "فلسطين", "العراق", "الأردن", "أمريكا"],
+            objects: ["هاتف", "سيف", "خريطة", "تاج", "سيارة", "ساعة", "كتاب", "كاميرا", "مفتاح", "بوصلة", "درع", "خاتم سحري", "قبعة", "نظارات", "ميكروفون", "لوحة", "مصباح", "سفينة", "طائرة", "دراجة", "كرة قدم", "بيانو", "قلم", "فرشاة", "مطرقة", "كرسي", "حقيبة", "مظلة", "مرآة", "صندوق"],
+            football: ["ميسي", "رونالدو", "مارادونا", "بيليه", "زيدان", "صلاح", "محرز", "مبابي", "هالاند", "نيمار", "بنزيما", "مودريتش", "إنييستا", "تشافي", "رونالدينيو", "زلاتان", "ليفاندوفسكي", "دي بروين", "بوفون", "نوير", "راموس", "فان دايك", "حكيمي", "كورتوا", "كانتي", "سواريز", "إيتو", "دروغبا", "روبرتو كارلوس", "كاكا"]
+        };
+
+        function updateFields() {
+            const area = document.getElementById('namesArea');
+            const count = document.getElementById('pCount').value;
+            area.innerHTML = '';
+            for(let i=1; i<=count; i++) {
+                area.innerHTML += `<input type="text" placeholder="اسم ${i}" id="pInput${i}">`;
+            }
+        }
+        updateFields();
+
+        function goTo(n) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(`screen${n}`).classList.add('active');
+        }
+
+        function start(cat) {
+            const pCount = parseInt(document.getElementById('pCount').value);
+            const iCount = parseInt(document.getElementById('iCount').value);
+
+            if (iCount >= pCount) {
+                alert("يجب أن يكون عدد المحتالين أقل من اللاعبين!");
+                return;
+            }
+
+            gameState.word = lib[cat][Math.floor(Math.random() * lib[cat].length)];
+            
+            // توزيع المحتالين عشوائياً
+            gameState.imps = [];
+            while(gameState.imps.length < iCount) {
+                let r = Math.floor(Math.random() * pCount);
+                if(!gameState.imps.includes(r)) gameState.imps.push(r);
+            }
+
+            gameState.names = [];
+            for(let i=1; i<=pCount; i++) {
+                gameState.names.push(document.getElementById(`pInput${i}`).value || `لاعب ${i}`);
+            }
+
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            gameState.names.forEach((name, i) => {
+                const card = document.createElement('div');
+                card.className = 'player-card';
+                card.innerHTML = `👤<br><strong>${name}</strong>`;
+                card.onclick = () => {
+                    document.getElementById('pNameDisplay').innerText = name;
+                    const isImp = gameState.imps.includes(i);
+                    document.getElementById('wordDisplay').innerText = isImp ? "أنت المحتال 😈" : gameState.word;
+                    document.getElementById('wordDisplay').style.color = isImp ? "var(--neon-pink)" : "var(--neon-blue)";
+                    document.getElementById('overlay').style.display = 'flex';
+                };
+                grid.appendChild(card);
+                anime({ targets: card, opacity: [0, 1], translateY: [20, 0], delay: i * 80 });
+            });
+            goTo(3);
+        }
+
+        function showWord() {
+            document.getElementById('instruction').style.display = 'none';
+            document.getElementById('wordDisplay').style.display = 'block';
+            if(document.getElementById('wordDisplay').innerText.includes("المحتال")) {
+                anime({ targets: '.reveal-zone', translateX: [-4, 4], duration: 80, direction: 'alternate', loop: true });
+            }
+        }
+
+        function hideWord() {
+            document.getElementById('instruction').style.display = 'block';
+            document.getElementById('wordDisplay').style.display = 'none';
+            anime.remove('.reveal-zone');
+        }
+
+        function closeOverlay() { document.getElementById('overlay').style.display = 'none'; }
+    </script>
+
+
+                <script>// Write JavaScript here</script>
+            
+        
+    </body>
